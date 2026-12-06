@@ -1,5 +1,6 @@
 #include <stdio.h>
 #include <raylib.h>
+#include <math.h>
 
 #define WIDTH 900
 #define HEIGHT 600
@@ -31,7 +32,27 @@ int main() {
 
             // convert percentage to degrees
             float end_angle = current_angle + percentage * 360;
-            DrawCircleSector((Vector2){WIDTH / 2, HEIGHT / 2}, HEIGHT/2*0.8, current_angle, end_angle, 60, colors[i % ARRAY_LEN(colors)]);
+            Vector2  center = {WIDTH / 2, HEIGHT / 2};
+
+            // check if the mouse hovers over the segment
+            int x = GetMouseX();
+            int y = GetMouseY();
+
+            int delta_x = x - center.x;
+            int delta_y = y - center.y;
+            float mouse_angle_rad = atan2f((float)delta_y, (float)delta_x);
+            float mouse_angle_deg = RAD2DEG*mouse_angle_rad;
+
+            if (mouse_angle_deg < 0) {
+                mouse_angle_deg += 360;
+            }
+
+            float radius = HEIGHT/2*0.8;
+            if (mouse_angle_deg > current_angle && mouse_angle_deg <= end_angle) {
+                radius = radius * 1.2;
+            }
+
+            DrawCircleSector(center, radius, current_angle, end_angle, 60, colors[i % ARRAY_LEN(colors)]);
             current_angle = end_angle;
         }
 
